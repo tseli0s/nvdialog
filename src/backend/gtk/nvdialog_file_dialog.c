@@ -39,6 +39,7 @@ NvdFileDialog *nvd_open_file_dialog_gtk(const char *title,
         NvdFileDialog *dialog = nvd_malloc(sizeof(struct _NvdFileDialog));
         NVD_RETURN_IF_NULL(dialog);
         dialog->file_extensions = (char *)file_extensions;
+        dialog->filename = NULL;
 
         dialog->raw = gtk_file_chooser_native_new(title, nvd_get_parent(),
                                                   GTK_FILE_CHOOSER_ACTION_OPEN,
@@ -48,7 +49,6 @@ NvdFileDialog *nvd_open_file_dialog_gtk(const char *title,
                 return NULL;
         }
 
-        
         if (file_extensions) {
                 /* Note: This array is null-terminated, so we keep parsing until we hit NULL. */
                 char **filters = nvd_seperate_args(file_extensions);
@@ -73,7 +73,7 @@ NvdFileDialog *nvd_open_file_dialog_gtk(const char *title,
                 gtk_file_filter_add_pattern(default_filter, "*");
                 gtk_file_chooser_add_filter(GTK_FILE_CHOOSER(dialog->raw), default_filter);
         }
-        
+
 
         return dialog;
 }
@@ -82,9 +82,12 @@ NvdFileDialog *nvd_save_file_dialog_gtk(const char *title,
                                         const char *default_filename) {
         NvdFileDialog *dialog = nvd_malloc(sizeof(struct _NvdFileDialog));
         NVD_RETURN_IF_NULL(dialog);
+        dialog->filename = NULL;
+
         dialog->raw = gtk_file_chooser_native_new(title, nvd_get_parent(),
                                                   GTK_FILE_CHOOSER_ACTION_SAVE,
                                                   "_Save", "_Cancel");
+
         if (!dialog->raw) {
                 free(dialog);
                 return NULL;
@@ -100,6 +103,8 @@ NvdFileDialog *nvd_open_folder_dialog_gtk(const char *title,
                                           const char *default_filename) {
         NvdFileDialog *dialog = nvd_malloc(sizeof(struct _NvdFileDialog));
         NVD_RETURN_IF_NULL(dialog);
+        dialog->filename = NULL;
+
         dialog->raw = gtk_file_chooser_native_new(title, nvd_get_parent(),
                                                   GTK_FILE_CHOOSER_ACTION_SELECT_FOLDER,
                                                   "_Open Folder", "_Cancel");
